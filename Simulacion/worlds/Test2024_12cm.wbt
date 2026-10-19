@@ -1,0 +1,285 @@
+#VRML_SIM R2023b utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/floors/protos/RectangleArena.proto"
+
+WorldInfo {
+  CFM 1e-06
+  ERP 0.6
+  basicTimeStep 8
+}
+Viewpoint {
+  orientation -0.5327716679099883 0.5425156084281946 0.6494853073659134 1.9396572286096245
+  position 1.34233675550772 -1.8625511884782018 10.890683029847361
+  follow "Velocista:camara"
+  followType "None"
+}
+DEF FINISH_POINT Solid {
+  translation -0.54 -1.08 0.12049771263422704
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 1 0 0
+          transparency 1
+        }
+      }
+      geometry Sphere {
+        radius 0.01
+      }
+    }
+  ]
+  boundingObject Sphere {
+    radius 0.01
+  }
+  physics Physics {
+  }
+  locked TRUE
+  linearVelocity 0 0 5.0320377261164454e-11
+}
+RectangleArena {
+  translation -1.08712 -1.44636 0.110501
+  rotation 0 0 1 0.412334
+  floorSize 10 7
+  floorAppearance PBRAppearance {
+    baseColor 0 0 0
+    roughness 1
+    metalness 0
+    occlusionMap ImageTexture {
+      url [
+        "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/appearances/protos/textures/parquetry/chequered_parquetry_occlusion.jpg"
+      ]
+    }
+  }
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+DEF Pista Pose {
+  translation -0.73 -1.053 0
+  children [
+    DEF Pista Transform {
+      translation -1.06 -0.06 0.1101
+      scale 0.01 0.01 0.1
+      children [
+        Shape {
+          appearance PBRAppearance {
+            metalness 0
+          }
+          geometry Mesh {
+            url [
+              "../obj/tracks/Test2024.obj"
+            ]
+          }
+          castShadows FALSE
+        }
+      ]
+    }
+  ]
+}
+DEF Velocista0 Robot {
+  translation 3.0024735162808125 0.48704184142619067 -0.025398909938714118
+  rotation -0.013487716341229862 0.00608143368460493 0.9998905428456848 0.5386670073450096
+  children [
+    Group {
+      children [
+        DistanceSensor {
+          translation 0.045 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir0"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.035 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir1"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.025 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir2"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.015 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir3"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation 0.005 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir4"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation -0.005 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir5"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation -0.015 -0.1 0.16
+          rotation 0 -1 0 -1.5708053071795867
+          name "ir6"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation -0.025 -0.1 0.16
+          rotation 0 1 0 1.57081
+          name "ir7"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation -0.035 -0.1 0.16
+          rotation 0 1 0 1.57081
+          name "ir8"
+          type "infra-red"
+        }
+        DistanceSensor {
+          translation -0.045 -0.1 0.16
+          rotation 0 1 0 1.57081
+          name "ir9"
+          type "infra-red"
+        }
+      ]
+    }
+    DEF camara Camera {
+      translation 5.72993e-07 -0.0866267 0.169082
+      rotation 0.25056306820553154 0.25056206820525934 -0.9351132545462786 1.63782
+      name "camara"
+      translationStep 0.001
+      fieldOfView 1.6
+      width 522
+      height 368
+      antiAliasing TRUE
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        position 296982.8992999651
+        anchor -0.060999 0.0106061 0.148197
+      }
+      device [
+        RotationalMotor {
+          name "MotorDer"
+          maxVelocity 1000
+        }
+      ]
+      endPoint Solid {
+        translation -0.06099903374523952 0.010606101640770423 0.14819697717173322
+        rotation 0.625833867446144 -0.4654833741418997 -0.625825214221091 2.270271524927531
+        children [
+          Transform {
+            scale 0.01 0.01 0.01
+            children [
+              CadShape {
+                url [
+                  "../obj/robot/Rueda N20 Hermes bot v5.obj"
+                ]
+                castShadows FALSE
+              }
+            ]
+          }
+        ]
+        name "Der"
+        contactMaterial "wheel"
+        boundingObject Pose {
+          translation 0 0 0.006
+          children [
+            Cylinder {
+              height 0.01
+              radius 0.0126
+            }
+          ]
+        }
+        physics Physics {
+          density -1
+          mass 0.02
+        }
+        linearVelocity -2.1063541130099288e-14 -2.7424968555699675e-15 -3.467584187999035e-16
+        angularVelocity -2.8905980512364885e-14 -2.7229258881599348e-14 1.2200639895239874e-12
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        position 303539.09702815494
+        anchor 0.0613993 0.0110473 0.148882
+      }
+      device [
+        RotationalMotor {
+          name "MotorIzq"
+          maxVelocity 1000
+        }
+      ]
+      endPoint Solid {
+        translation 0.06139930640620106 0.011046960840562366 0.14888198003077327
+        rotation 0.00561165817151113 -0.9999478783889947 0.008529349208140125 4.712212487061186
+        children [
+          Transform {
+            scale 0.01 0.01 0.01
+            children [
+              CadShape {
+                url [
+                  "../obj/robot/Rueda N20 Hermes bot v5.obj"
+                ]
+                castShadows FALSE
+              }
+            ]
+          }
+        ]
+        name "Izq"
+        contactMaterial "wheel"
+        boundingObject Pose {
+          translation 0 0 0.006
+          children [
+            Cylinder {
+              height 0.01
+              radius 0.0126
+            }
+          ]
+        }
+        physics Physics {
+          density -1
+          mass 0.02
+        }
+        linearVelocity -1.1231259403337711e-13 1.3735438098415304e-13 2.625037889797008e-17
+        angularVelocity -1.5953678289107593e-11 -9.536176504580252e-12 1.310302195444188e-12
+      }
+    }
+    Transform {
+      translation 0 0 0.14
+      scale 0.01 0.01 0.01
+      children [
+        CadShape {
+          url [
+            "../obj/robot/RobotCámara12cm.obj"
+          ]
+          castShadows FALSE
+        }
+      ]
+    }
+  ]
+  name "Velocista"
+  boundingObject Pose {
+    translation 0 -0.078 0.1405
+    children [
+      Box {
+        size 0.024 0.01 0.01
+      }
+    ]
+  }
+  physics Physics {
+    density -1
+    mass 0.15
+    centerOfMass [
+      0 -0.005 0.14
+    ]
+  }
+  controller "TestSeguidorPPO"
+  supervisor TRUE
+  linearVelocity -3.763927357380183e-14 7.879223863903798e-14 -6.477141493096908e-16
+  angularVelocity -1.5438233837115847e-14 -5.0406720771624036e-14 1.2170626154881732e-12
+}

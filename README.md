@@ -1,6 +1,75 @@
 # From Pixel to Speed: Deep Reinforcement Learning for Vision-Based Line-Following Robots
 
-This README collects supplementary figures that were not included in the main paper. The plots show training results for PPO-Direct and PPO-PID across different robot sizes and environments.
+
+## Experimental setup
+
+This repository contains the code used to train and evaluate the agents in this work. Everything needed to reproduce the experiments is inside the `Simulacion` folder, which holds the Webots R2023b worlds and the Python controllers.
+
+### Repository structure
+
+| Path | Content |
+|---|---|
+| `Simulacion/worlds/` | Training tracks (`SimpleTrack`, `NormalTrack`, `ComplexTrack`) and test tracks (`Test2023`, `Test2024`), one world per robot size (`_7cm` to `_12cm`). |
+| `Simulacion/controllers/RobotEnv.py` | Gymnasium environment that wraps the Webots robot (sensors, camera processing, reward, termination). |
+| `Simulacion/controllers/SeguidorPPO/` | PPO-Direct agent (`PPO.py`) and its parallel trainer (`shared_ppo_trainer.py`). |
+| `Simulacion/controllers/SeguidorPIDPPO/` | PPO-PID agent (`PIDPPO.py`) and its parallel trainer (`shared_pidppo_trainer.py`). |
+| `Simulacion/controllers/TestSeguidorPPO/`, `TestSeguidorPIDPPO/` | Scripts to evaluate trained models. |
+| `Simulacion/controllers/TrackPoints/` | Reference points of each track, used to measure progress and validate laps. |
+
+### Robot and sensors
+
+The robot is a differential-drive line follower with a front camera and an array of 10 infrared sensors. Six robot sizes (7 cm to 12 cm) are evaluated; they differ in chassis length, i.e. how far ahead of the wheel axle the camera and the sensor bar are mounted.
+
+- **Camera:** 522×368 RGB image with a 1.6 rad field of view. Each frame is converted to grayscale, binarized with a fixed threshold (200) to isolate the white line, and resized to 96×96 pixels.
+- **Infrared sensors:** they are not part of the policy input. They are only used to compute the reward (line-position error) and to detect when the robot leaves the line.
+
+### Tracks and episodes
+
+Training is performed on three tracks of increasing difficulty: Simple, Normal and Complex. An episode ends when:
+
+- the robot leaves the line (no infrared sensor detects it),
+- the robot reaches the finish point, or
+- the episode reaches 5000 steps.
+
+A lap only counts as valid if the robot has travelled a minimum number of track reference points, which prevents shortcuts from being counted as completed laps.
+
+### Agents
+
+- **PPO-Direct:** a Nature-CNN encoder (3 convolutional layers followed by a 512-unit linear layer) processes the 96×96 binarized image. The policy outputs two velocity multipliers in [0, 1], one per wheel, which are scaled by the base speed (20 rad/s).
+- **PPO-PID:** the policy receives the line error measured from the camera and its first and second differences, `[e, Δe, Δ²e]`. A small MLP (64-32-16 units) outputs the gains (Kp, Ki, Kd) of an incremental PID controller, which then sets the wheel speeds around a base speed of 50 rad/s.
+
+### Training procedure
+
+Each training run launches three Webots instances in parallel (one per training track) in fast mode without rendering. Every instance collects a rollout with the current policy, the rollouts are merged, and a single shared model is updated. Each configuration (algorithm × robot size) was trained 5 times with independent runs, and the curves in the results show the mean and standard deviation over these runs.
+
+| Hyperparameter | PPO-Direct | PPO-PID |
+|---|---|---|
+| Rollout length | 256 | 256 |
+| Learning rate | 1e-4 | 1e-4 |
+| Discount factor (γ) | 0.9 | 0.9 |
+| GAE λ | 0.95 | 0.95 |
+| Clip coefficient | 0.2 | 0.2 |
+| Entropy coefficient | 0.02 | 0.01 |
+
+
+
+### Running the experiments
+
+1. Install [Webots R2023b](https://cyberbotics.com/) and set the `WEBOTS_HOME` environment variable to its installation folder.
+2. Install the Python dependencies: `torch`, `gymnasium`, `numpy`, `pandas`, `openpyxl` and `opencv-python`.
+3. Choose the robot size (`cm_value`), the base port and the base speed in the `__main__` block of the trainer, then run it:
+
+```bash
+cd Simulacion/controllers/SeguidorPPO
+python shared_ppo_trainer.py
+```
+
+The trainer starts the Webots instances on its own. It saves the final model as `Model_<experiment>_final.pt`, the best model for each track as `BestModel_<experiment>_env<i>.pt`, and the per-episode reward, length and lap time in `Data/<experiment>_<track>data.csv`.
+
+
+## Complete results
+
+Also, this README collects supplementary figures that were not included in the main paper. The plots show training results for PPO-Direct and PPO-PID across different robot sizes and environments.
 
 Each table is organized with robot sizes in rows and environments in columns. Separate tables are provided for reward and lap time, with mean curves shown in black and shaded bands indicating standard deviation over five runs.
 
